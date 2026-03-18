@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D打印學會 - 學生作品集</title>
+    <!-- 引入 html2canvas 庫以支援截圖功能 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* 基本重置與字體設定 */
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-bg: #eff6ff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-page: #f8fafc;
+            --border-light: #e2e8f0;
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', 'Segoe UI', Arial, 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* A4 橫向頁面設定 */
+        .a4-page {
+            width: 297mm;
+            height: 210mm;
+            background-color: #ffffff;
+            /* 精緻的科技感點陣背景 */
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+            position: relative;
+            padding: 20mm;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        /* 頂部彩色裝飾線 */
+        .a4-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #2563eb, #06b6d4, #3b82f6);
+        }
+
+        /* 標題區塊 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .header-left h1 {
+            color: #0f172a;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .header-left p {
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        /* 學生資訊列 */
+        .student-info {
+            display: flex;
+            gap: 30px;
+            background: rgba(255,255,255,0.8);
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .info-field {
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+        .info-field span {
+            color: var(--text-muted);
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        .line {
+            border-bottom: 2px solid var(--border-light);
+            width: 180px;
+            display: inline-block;
+            height: 28px;
+            color: var(--text-main);
+            font-weight: bold;
+            font-size: 18px;
+            outline: none;
+            transition: border-color 0.2s;
+            padding: 0 4px;
+        }
+        .line:focus {
+            border-bottom-color: var(--primary);
+        }
+
+        /* 主要內容網格 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            flex-grow: 1;
+            height: 100%;
+        }
+
+        /* 左側：文字描述區 */
+        .text-section {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        
+        /* 現代化卡片風格 */
+        .box {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 16px;
+            padding: 18px 20px;
+            flex-grow: 1;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+        }
+        .box-title {
+            font-size: 16px;
+            color: #0f172a;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .box-title i {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 28px;
+            height: 28px;
+            background: var(--primary-bg);
+            color: var(--primary);
+            border-radius: 8px;
+            font-style: normal;
+            font-size: 14px;
+        }
+
+        /* 輸入框美化 */
+        .project-name-input {
+            width: 100%;
+            border: none;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            outline: 2px solid transparent;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .project-name-input:focus {
+            background: #ffffff;
+            outline-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        .project-name-input::placeholder {
+            color: #94a3b8;
+            font-weight: normal;
+        }
+
+        .textarea-box {
+            width: 100%;
+            flex-grow: 1;
+            border: none;
+            resize: none;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #334155;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 15px;
+            outline: 2px solid transparent;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .textarea-box:focus {
+            background: #ffffff;
+            outline-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        .textarea-box::placeholder {
+            color: #94a3b8;
+        }
+
+        /* 右側：圖片區 */
+        .image-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .image-box {
+            flex-grow: 1;
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .image-box:hover {
+            border-color: var(--primary-light);
+            background-color: var(--primary-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* 浮動式標籤 */
+        .image-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .image-label span {
+            color: var(--primary);
+        }
+        
+        .placeholder-content {
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .placeholder-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            color: #94a3b8;
+            opacity: 0.7;
+        }
+        .placeholder-text {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 工具列 (列印時隱藏) */
+        .toolbar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+        button {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-light);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+        .btn-capture {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+        .btn-capture:hover {
+            background-color: #1d4ed8;
+            border-color: transparent;
+        }
+
+        /* 列印樣式設定 */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            body {
+                background-color: white;
+                padding: 0;
+                display: block;
+            }
+            .a4-page {
+                box-shadow: none;
+                width: 297mm;
+                height: 210mm;
+                border-radius: 0;
+                /* 確保背景網格與顏色在列印時也能顯示 (需在瀏覽器勾選列印背景) */
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .toolbar {
+                display: none !important;
+            }
+            .project-name-input::placeholder, .textarea-box::placeholder, .placeholder-content {
+                opacity: 0; /* 列印時隱藏提示字元與預設圖標 */
+            }
+            /* 優化列印時的框線 */
+            .box { box-shadow: none; border: 1px solid #cbd5e1; }
+            .project-name-input, .textarea-box { background: transparent; border: 1px dashed #cbd5e1; }
+            .image-box { background: transparent; border-color: #cbd5e1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 列印/截圖按鈕 -->
+    <div class="toolbar">
+        <button onclick="window.print()">🖨️ 列印 / PDF</button>
+        <button class="btn-capture" onclick="captureScreen()" id="captureBtn">📸 截圖下載</button>
+    </div>
+
+    <!-- A4 橫向畫布 -->
+    <div class="a4-page" id="portfolioPage">
+        
+        <!-- 頁眉資訊 -->
+        <header class="header">
+            <div class="header-left">
+                <h1>3D打印學會・作品集</h1>
+                <p>Tinkercad 3D Modeling & Printing Portfolio</p>
+            </div>
+            <div class="student-info">
+                <div class="info-field">
+                    <span>姓名 Name</span>
+                    <div class="line" contenteditable="true"></div>
+                </div>
+                <div class="info-field">
+                    <span>班別 Class</span>
+                    <div class="line" style="width: 90px;" contenteditable="true"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要內容 -->
+        <main class="content-grid">
+            
+            <!-- 左欄：文字描述 -->
+            <section class="text-section">
+                
+                <!-- 專案名稱 -->
+                <div class="box" style="flex-grow: 0;">
+                    <div class="box-title"><i>🏷️</i> 作品名稱 Project Title</div>
+                    <input type="text" class="project-name-input" placeholder="請輸入作品名稱...">
+                </div>
+
+                <!-- 設計理念 -->
+                <div class="box">
+                    <div class="box-title"><i>💡</i> 設計理念 Design Concept</div>
+                    <textarea class="textarea-box" placeholder="請描述你的設計理念：&#10;1. 你的創作靈感來自哪裡？&#10;2. 這個作品解決了什麼問題？"></textarea>
+                </div>
+
+                <!-- 學會感想 -->
+                <div class="box">
+                    <div class="box-title"><i>💭</i> 學會感想 Reflection</div>
+                    <textarea class="textarea-box" placeholder="請分享你參加3D打印學會的心得：&#10;1. 你學到了什麼新技能或知識？&#10;2. 對於未來的創作有什麼期望？"></textarea>
+                </div>
+
+            </section>
+
+            <!-- 右欄：圖片展示 -->
+            <section class="image-section">
+                
+                <!-- Tinkercad 截圖 -->
+                <div class="image-box">
+                    <div class="image-label"><span>💻</span> Tinkercad 設計圖</div>
+                    <div class="placeholder-content">
+                        <div class="placeholder-icon">🧊</div>
+                        <div class="placeholder-text">點擊此處上傳 Tinkercad 截圖</div>
+                    </div>
+                </div>
+
+                <!-- 實物照片 -->
+                <div class="image-box">
+                    <div class="image-label"><span>🖨️</span> 3D打印實物圖</div>
+                    <div class="placeholder-content">
+                        <div class="placeholder-icon">📸</div>
+                        <div class="placeholder-text">點擊此處上傳最終實物照片</div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // 點擊貼上圖片功能
+        const imageBoxes = document.querySelectorAll('.image-box');
+        
+        imageBoxes.forEach(box => {
+            box.addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            // 隱藏原本的預設文字與圖標
+                            const placeholder = box.querySelector('.placeholder-content');
+                            if(placeholder) placeholder.style.display = 'none';
+                            
+                            // 設定背景圖片
+                            box.style.backgroundImage = `url(${event.target.result})`;
+                            box.style.backgroundSize = 'contain';
+                            box.style.backgroundPosition = 'center';
+                            box.style.backgroundRepeat = 'no-repeat';
+                            box.style.backgroundColor = '#ffffff';
+                            box.style.borderStyle = 'solid'; // 圖片載入後將虛線改為實線
+                            box.style.borderColor = '#e2e8f0';
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            });
+        });
+
+        // 截圖下載功能
+        function captureScreen() {
+            const btn = document.getElementById('captureBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ 處理中...';
+            btn.disabled = true;
+
+            const elementToCapture = document.getElementById('portfolioPage');
+            
+            html2canvas(elementToCapture, {
+                scale: 2, 
+                useCORS: true, 
+                backgroundColor: '#ffffff' 
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '3D打印作品集.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }).catch(err => {
+                console.error('截圖失敗:', err);
+                alert('截圖發生錯誤，請稍後再試。');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
